@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI PM Guide — Start Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF7;
+  --surface:#FFFFFF;
+  --border:#E8E8E2;
+  --ink:#1C1C28;
+  --ink2:#5C5C70;
+  --ink3:#9C9CB0;
+  --accent:#5B4FE9;
+  --accent-bg:#F0EFFE;
+  --accent-border:#C8C4F8;
+  --green:#16A34A;
+  --green-bg:#F0FDF4;
+  --amber:#B45309;
+  --amber-bg:#FFFBEB;
+  --red:#DC2626;
+  --red-bg:#FEF2F2;
+}
+/* ── DARK MODE ──────────────────────────── */
+body.dark{
+  --bg:#0F0F18;
+  --surface:#17172A;
+  --border:#2A2A42;
+  --ink:#EEEEF8;
+  --ink2:#9494B8;
+  --ink3:#55557A;
+  --accent:#7C6EFF;
+  --accent-bg:#1E1A40;
+  --accent-border:#3D35A0;
+  --green:#22C55E;
+  --green-bg:#0D2818;
+  --amber:#F59E0B;
+  --amber-bg:#1C1508;
+  --red:#F87171;
+  --red-bg:#1C0808;
+}
+/* toggle button */
+.theme-toggle{border:1.5px solid var(--border);background:var(--bg);border-radius:8px;
+  padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink2);
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;
+  display:flex;align-items:center;gap:6px;transition:border-color .15s}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+/* smooth all colour transitions */
+*{transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+/* but NOT layout/transform transitions */
+.sidebar-progress-fill,.sidebar-nav,.flip-inner{transition:none}
+html,body{height:100%;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6}
+
+/* ── LAYOUT ─────────────────────────────── */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ────────────────────────────── */
+.sidebar{width:280px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-header{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.sidebar-title{font-size:16px;font-weight:800;color:var(--ink);line-height:1.2}
+.sidebar-progress{margin-top:10px;height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.sidebar-progress-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s ease}
+.sidebar-progress-label{font-size:11px;color:var(--ink3);margin-top:5px}
+.sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+.sidebar-nav::-webkit-scrollbar{width:4px}
+.sidebar-nav::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.phase-group{margin-bottom:4px}
+.phase-label{padding:10px 20px 6px;font-size:10.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.phase-label .phase-num{width:20px;height:20px;border-radius:50%;background:var(--bg);border:1.5px solid var(--border);font-size:10px;font-weight:700;color:var(--ink3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.phase-label.phase-done .phase-num{background:var(--green);border-color:var(--green);color:#fff}
+.phase-label.phase-active .phase-num{background:var(--accent);border-color:var(--accent);color:#fff}
+.phase-lessons{padding-left:0}
+.lesson-btn{width:100%;border:none;background:transparent;text-align:left;padding:8px 20px 8px 48px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:8px;line-height:1.3;transition:background .12s}
+.lesson-btn:hover{background:var(--bg)}
+.lesson-btn.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+.lesson-btn.done{color:var(--ink3)}
+.lesson-btn .done-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;opacity:0}
+.lesson-btn.done .done-dot{opacity:1}
+.lesson-btn.active .done-dot{background:var(--accent);opacity:1}
+
+/* ── MAIN PANEL ─────────────────────────── */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.lesson-panel{max-width:720px;margin:0 auto;padding:40px 40px 80px;flex:1}
+
+/* ── LESSON HEADER ──────────────────────── */
+.lesson-phase-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:8px}
+.lesson-title{font-size:28px;font-weight:800;color:var(--ink);line-height:1.2;margin-bottom:6px}
+.lesson-subtitle{font-size:15px;color:var(--ink2);margin-bottom:28px;line-height:1.5}
+.lesson-divider{height:1px;background:var(--border);margin-bottom:28px}
+
+/* ── CONTENT BLOCKS ─────────────────────── */
+.block{margin-bottom:24px}
+.block-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--ink3);margin-bottom:10px}
+
+/* Plain text */
+.concept-text{font-size:15px;color:var(--ink);line-height:1.75}
+.concept-text strong{font-weight:700;color:var(--ink)}
+
+/* Visual diagram area */
+.visual-box{background:var(--bg);border:1.5px solid var(--border);border-radius:14px;padding:24px;margin-bottom:24px;overflow-x:auto}
+.visual-box svg{display:block;margin:0 auto}
+
+/* Example box — green left border */
+.example-box{border-left:3px solid var(--green);background:var(--green-bg);border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:24px}
+.example-box .ex-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--green);margin-bottom:6px}
+.example-box .ex-text{font-size:14px;color:#166534;line-height:1.65}
+.example-box .ex-text strong{font-weight:700}
+
+/* Say this box — the memorisable sentence */
+.say-this{background:var(--accent-bg);border:1.5px solid var(--accent-border);border-radius:14px;padding:18px 20px;margin-bottom:24px}
+.say-this .say-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:8px}
+.say-this .say-text{font-size:15px;font-weight:600;color:var(--accent);line-height:1.55;font-style:italic}
+
+/* Interview Q&A */
+.qa-box{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:24px}
+.qa-q{padding:14px 18px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;user-select:none}
+.qa-q:hover{background:var(--bg)}
+.qa-q .qa-icon{font-size:18px;transition:transform .2s;flex-shrink:0}
+.qa-a{display:none;padding:14px 18px;border-top:1px solid var(--border);font-size:14px;color:var(--ink2);line-height:1.65;background:var(--bg)}
+.qa-a strong{color:var(--ink);font-weight:600}
+.qa-a.open{display:block}
+
+/* ── BOTTOM NAV ─────────────────────────── */
+.bottom-nav{position:sticky;bottom:0;background:rgba(250,250,247,.95);backdrop-filter:blur(8px);border-top:1px solid var(--border);padding:14px 40px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.nav-btn{border:1.5px solid var(--border);background:var(--surface);color:var(--ink2);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;padding:10px 22px;border-radius:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.nav-btn:hover{border-color:var(--ink2);color:var(--ink)}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-btn.primary:hover{background:#4a3ed4}
+.nav-btn:disabled{opacity:.35;cursor:not-allowed}
+.nav-lesson-info{text-align:center;font-size:13px;color:var(--ink3)}
+.nav-lesson-info strong{color:var(--ink);display:block;font-size:14px;font-weight:600}
+
+/* ── WELCOME SCREEN ─────────────────────── */
+.welcome{max-width:600px;margin:60px auto;padding:0 40px;text-align:center}
+.welcome-icon{font-size:48px;margin-bottom:20px}
+.welcome h1{font-size:30px;font-weight:800;color:var(--ink);margin-bottom:12px;line-height:1.2}
+.welcome-sub{font-size:16px;color:var(--ink2);line-height:1.7;margin-bottom:32px}
+.phase-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px;text-align:left}
+.phase-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:border-color .15s}
+.phase-card:hover{border-color:var(--accent)}
+.phase-card-num{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.phase-card-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.phase-card-lessons{font-size:12px;color:var(--ink3)}
+.start-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px 32px;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;width:100%;transition:background .15s}
+.start-btn:hover{background:#4a3ed4}
+
+/* Mobile */
+@media(max-width:760px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;height:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .sidebar-nav{max-height:200px}
+  .lesson-panel{padding:24px 20px 80px}
+  .bottom-nav{padding:12px 20px}
+  .phase-cards{grid-template-columns:1fr}
+  .welcome{padding:0 20px;margin:32px auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+        <div class="sidebar-logo">AI PM Guide</div>
+        <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">
+          <span id="theme-icon">🌙</span><span id="theme-label">Dark</span>
+        </button>
+      </div>
+      <div class="sidebar-title">Your learning roadmap</div>
+      <div class="sidebar-progress">
+        <div class="sidebar-progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="sidebar-progress-label" id="progress-label">0 of 18 lessons done</div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main-panel">
+    <!-- Welcome screen renders here, then lessons -->
+  </main>
+</div>
+
+<script>
+// ── ALL LESSON CONTENT ─────────────────────────────────────────────────
+const PHASES = [
+  {
+    id:'p1', label:'AI Foundations', color:'#5B4FE9',
+    lessons:[
+      {
+        id:'llm',
+        title:'How LLMs actually work',
+        subtitle:'You don\'t need to code — but you need to understand this.',
+        concept:`An LLM (Large Language Model) does one thing: it <strong>predicts the next word</strong> based on everything before it. That\'s it. It doesn\'t "know" facts. It doesn\'t "think." It pattern-matches across billions of text examples to guess what word comes next, over and over, until the answer is complete.
+
+Three things you must know as a PM:
+
+<strong>Token</strong> — roughly 0.75 words. "Portfolio" = 1 token. Why it matters: models have a limit on how many tokens they can process at once (the context window). Hit the limit and the model literally can\'t see earlier parts of a conversation.
+
+<strong>Context window</strong> — how much the model can "see" at once. GPT-4 = 128K tokens. If a user\'s document is longer than the window, the model can\'t read the whole thing. This is a product decision you make.
+
+<strong>Temperature</strong> — controls randomness. 0 = always picks the most likely word (deterministic, consistent). 1 = picks randomly (creative, variable). For a financial advisor AI, you want temperature close to 0. For a creative writing tool, higher.`,
+        visual:`<svg viewBox="0 0 580 160" font-family="'Plus Jakarta Sans',sans-serif" width="580" height="160">
+  <text x="290" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#9C9CB0" letter-spacing="1">HOW THE MODEL GENERATES EACH WORD</text>
+  <rect x="10" y="36" width="82" height="32" rx="8" fill="#F0EFFE" stroke="#C8C4F8" stroke-width="1.5"/>
+  <text x="51" y="57" text-anchor="middle" font-size="13" fill="#5B4FE9" font-weight="600">Your prompt</text>
+  <path d="M94 52 L114 52" stroke="#C8C4F8" stroke-width="2" marker-end="url(#a1)"/>
+  <rect x="116" y="36" width="100" height="32" rx="8" fill="#1C1C28"/>
+  <text x="166" y="57" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">Neural network</text>
+  <path d="M218 52 L238 52" stroke="#C8C4F8" stroke-width="2" marker-end="url(#a1)"/>
+  <rect x="240" y="36" width="120" height="32" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="300" y="52" text-anchor="middle" font-size="12" fill="#16A34A" font-weight="600">Probability over</text>
+  <text x="300" y="64" text-anchor="middle" font-size="12" fill="#16A34A" font-weight="600">all possible words</text>
+  <path d="M362 52 L382 52" stroke="#C8C4F8" stroke-width="2" marker-end="url(#a1)"/>
+  <rect x="384" y="36" width="90" height="32" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="429" y="57" text-anchor="middle" font-size="13" fill="#B45309" font-weight="600">Next word ✓</text>
+  <path d="M476 52 L496 52" stroke="#E8E8E2" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="540" y="57" text-anchor="middle" font-size="12" fill="#C8C4F8">repeat</text>
+  <defs><marker id="a1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#C8C4F8" stroke-width="1.5"/></marker></defs>
+  <line x1="10" y1="102" x2="570" y2="102" stroke="#E8E8E2" stroke-width="1"/>
+  <text x="10" y="118" font-size="11" font-weight="700" fill="#9C9CB0" letter-spacing=".5">TEMPERATURE</text>
+  <text x="100" y="118" font-size="12" fill="#DC2626" font-weight="600">0 → Precise</text>
+  <text x="220" y="118" font-size="12" fill="#B45309" font-weight="600">0.5 → Balanced</text>
+  <text x="360" y="118" font-size="12" fill="#16A34A" font-weight="600">1.0 → Creative</text>
+  <rect x="100" y="128" width="440" height="6" rx="3" fill="#E8E8E2"/>
+  <rect x="100" y="128" width="146" height="6" rx="3" fill="#DC2626" opacity=".6"/>
+  <rect x="246" y="128" width="147" height="6" rx="3" fill="#B45309" opacity=".6"/>
+  <rect x="393" y="128" width="147" height="6" rx="3" fill="#16A34A" opacity=".6"/>
+  <text x="10" y="148" font-size="11" fill="#9C9CB0">Context window</text>
+  <rect x="100" y="140" width="440" height="12" rx="4" fill="#F0EFFE" stroke="#E8E8E2" stroke-width="1"/>
+  <rect x="100" y="140" width="200" height="12" rx="4" fill="#5B4FE9" opacity=".25"/>
+  <text x="200" y="150" text-anchor="middle" font-size="10" fill="#5B4FE9" font-weight="600">Prompt + history</text>
+  <rect x="300" y="140" width="100" height="12" rx="4" fill="#16A34A" opacity=".2"/>
+  <text x="350" y="150" text-anchor="middle" font-size="10" fill="#16A34A" font-weight="600">Response</text>
+  <text x="460" y="150" text-anchor="middle" font-size="10" fill="#C8C4F8">unused</text>
+</svg>`,
+        example:`<strong>Real PM decision this creates:</strong> Notion AI has a context window limit. If a user's document is 40,000 words and the model window is 32,000 tokens, the model literally can't see the start of the document when answering questions about the end. As the PM, you decide: do you chunk the document, summarise it first, or pay for a larger context model? The engineering team can't make this call — it's a product tradeoff between quality, speed, and cost.`,
+        sayThis:`"LLMs predict the next word based on patterns in training data. They don't know facts — they generate plausible text. My job as PM is to set the context, constraints, and quality bar so that plausible becomes reliably useful."`,
+        qText:`A user complains your AI writes differently every time. How do you fix it?`,
+        qAnswer:`First I check temperature — if it's above 0.3 for a factual product, I lower it to 0.1. Then I review the system prompt: vague instructions produce variable output. Then I add 3 few-shot examples showing the exact format and tone we want. Finally I set up an eval that measures consistency across 50 runs so we can verify the fix actually worked.`
+      },
+      {
+        id:'types',
+        title:'AI vs ML vs GenAI vs LLM',
+        subtitle:'Know the difference so you never use the wrong term in a meeting.',
+        concept:`These four terms are often confused. Here's the cleanest way to think about them:
+
+<strong>AI (Artificial Intelligence)</strong> — the broadest category. Any technique that makes a machine simulate human intelligence. This includes everything below.
+
+<strong>Machine Learning (ML)</strong> — a subset of AI. Systems that learn patterns from data without being explicitly programmed. You feed it examples (labelled data), it learns to predict or classify. Example: spam filters, churn prediction, fraud detection.
+
+<strong>Deep Learning</strong> — a subset of ML. Uses neural networks with many layers to find patterns in very complex data. Enables image recognition, speech recognition.
+
+<strong>Generative AI / LLMs</strong> — the newest and smallest subset. Models that can <strong>generate new content</strong> (text, images, code) rather than just classify existing content. ChatGPT, Claude, Gemini = LLMs.
+
+<strong>Why this matters for PM decisions:</strong> A recommendation engine (Netflix, Spotify) is ML — not GenAI. A customer support bot that answers questions in natural language is GenAI. Choosing the wrong approach wastes 3–6 months of engineering time.`,
+        visual:`<svg viewBox="0 0 400 240" font-family="'Plus Jakarta Sans',sans-serif" width="400" height="240">
+  <ellipse cx="200" cy="130" rx="185" ry="100" fill="none" stroke="#E8E8E2" stroke-width="1.5"/>
+  <text x="200" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#1C1C28">AI — Artificial Intelligence</text>
+  <text x="200" y="58" text-anchor="middle" font-size="11" fill="#9C9CB0">Any machine simulating intelligence</text>
+  <ellipse cx="200" cy="140" rx="140" ry="72" fill="none" stroke="#C8C4F8" stroke-width="1.5"/>
+  <text x="200" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#5B4FE9">Machine Learning</text>
+  <text x="200" y="93" text-anchor="middle" font-size="11" fill="#9C9CB0">Learns patterns from labelled data</text>
+  <ellipse cx="200" cy="148" rx="96" ry="50" fill="none" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="200" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#16A34A">Deep Learning</text>
+  <text x="200" y="124" text-anchor="middle" font-size="11" fill="#9C9CB0">Neural networks</text>
+  <ellipse cx="200" cy="155" rx="58" ry="32" fill="#F0EFFE" stroke="#5B4FE9" stroke-width="2"/>
+  <text x="200" y="151" text-anchor="middle" font-size="12" font-weight="800" fill="#5B4FE9">LLMs / GenAI</text>
+  <text x="200" y="164" text-anchor="middle" font-size="10" fill="#5B4FE9">Generates new content</text>
+  <rect x="14" y="210" width="370" height="24" rx="7" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11" fill="#B45309" font-weight="600">PM tip: Recommendation engine = ML. Customer support bot = GenAI.</text>
+</svg>`,
+        example:`<strong>The decision that wastes 6 months:</strong> A fintech startup wants to "use AI" to recommend better mutual funds. The PM says "let's use ChatGPT." But recommending funds based on a user's profile and past behaviour is a <strong>ranking problem</strong> — that's ML, not GenAI. GPT adds unnecessary cost, latency, and hallucination risk. A gradient boosting model would be faster, cheaper, and more accurate. The PM who knows this distinction saves 6 months and ships a better product.`,
+        sayThis:`"All GenAI is ML, but not all ML is GenAI. When someone says 'use AI for this', I ask: are we generating something new, or predicting/classifying something that already exists? That determines the approach."`,
+        qText:`When would you use traditional ML vs an LLM?`,
+        qAnswer:`ML when: I have structured data, I need a specific prediction (will this user churn?), latency matters, I can label training data. LLM when: I need to handle natural language, the task is open-ended (summarise, explain, generate), requirements change frequently, or I need to ship fast with few examples. Wrong choice = 6 months wasted.`
+      },
+      {
+        id:'prompt',
+        title:'Prompt engineering — a PM skill',
+        subtitle:'You write the instructions that shape how your AI feature behaves.',
+        concept:`As a PM, you own the <strong>system prompt</strong> — the permanent instructions that run before every user message. Think of it as writing the job description and rules for your AI employee. You're not coding. You're defining behaviour.
+
+<strong>System prompt</strong> — instructions that always apply. Defines the AI's role, constraints, and tone. You write this. It sits in your product spec.
+
+<strong>Zero-shot prompting</strong> — just give an instruction with no examples. Works for simple tasks.
+
+<strong>Few-shot prompting</strong> — give 2–3 examples alongside the instruction. Much better for tasks that need a specific format or style.
+
+<strong>Chain-of-thought</strong> — ask the model to reason step by step before answering. Better for complex reasoning. Add "think step by step" to the prompt.
+
+The quality of your system prompt directly determines the quality of your AI feature. This is as much a PM deliverable as the PRD.`,
+        visual:`<svg viewBox="0 0 560 180" font-family="'Plus Jakarta Sans',sans-serif" width="560" height="180">
+  <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#9C9CB0" letter-spacing="1">SYSTEM PROMPT ANATOMY (YOU WRITE THIS)</text>
+  <rect x="10" y="28" width="540" height="100" rx="10" fill="#1C1C28"/>
+  <text x="30" y="52" font-size="13" fill="#9C9CB0" font-family="monospace">// ROLE</text>
+  <text x="30" y="68" font-size="13" fill="#86EFAC" font-family="monospace">You are NovaAI, a personal financial advisor.</text>
+  <text x="30" y="88" font-size="13" fill="#9C9CB0" font-family="monospace">// CONSTRAINTS</text>
+  <text x="30" y="104" font-size="13" fill="#93C5FD" font-family="monospace">Never recommend specific securities.</text>
+  <text x="30" y="120" font-size="13" fill="#93C5FD" font-family="monospace">If asked about tax, say: Confirm this with a CA.</text>
+  <text x="30" y="104" font-size="13" fill="#FCA5A5" font-family="monospace" dx="320">← never break this</text>
+  <text x="30" y="144" font-size="12" font-weight="600" fill="#5B4FE9">← Role</text>
+  <text x="240" y="144" font-size="12" font-weight="600" fill="#16A34A">← Constraints</text>
+  <text x="400" y="144" font-size="12" font-weight="600" fill="#B45309">← Format rules</text>
+  <text x="10" y="165" font-size="12" fill="#9C9CB0">Also add: Keep answers under 100 words unless asked to elaborate. Always explain the "why", not just the "what".</text>
+</svg>`,
+        example:`<strong>Novelty Wealth — what I'd write as PM:</strong> "You are NovaAI. You help users understand their portfolio. Only answer questions about the data provided to you. Never recommend specific securities. If the user asks a tax question, say: 'This depends on your situation — confirm with a CA.' Keep answers under 80 words. Always explain why, not just what. If you don't have enough data to answer, say so."
+
+This takes 10 minutes to write and determines 80% of your AI feature's quality.`,
+        sayThis:`"The system prompt is a PM deliverable — I write it, I own it, I update it when the product behaviour needs to change. It's the spec for how the AI behaves, not an engineering concern."`,
+        qText:`How would you reduce hallucination in your AI feature?`,
+        qAnswer:`Four-layer approach: (1) Scope the system prompt tightly — "only answer from data provided, say 'I don't know' if uncertain." (2) Use RAG to inject real data instead of relying on model memory. (3) Add a confidence signal in the UI so users know when to verify. (4) Track hallucination rate on an eval set of 50 test cases — run it before every model update.`
+      },
+      {
+        id:'rag',
+        title:'RAG — how AI knows your private data',
+        subtitle:'The most important architecture pattern for product AI features.',
+        concept:`LLMs are trained on public internet data. They know nothing about your users, your product, or your private data. <strong>RAG solves this.</strong>
+
+RAG = Retrieval-Augmented Generation. It works in two steps:
+
+<strong>Step 1 — Retrieve:</strong> When a user asks a question, search your own database for the most relevant pieces of information (the user's portfolio, their past transactions, product docs, whatever applies).
+
+<strong>Step 2 — Generate:</strong> Take that retrieved information, put it into the prompt alongside the user's question, and let the LLM answer using real context.
+
+This is how Perplexity, Notion AI, and every good enterprise AI tool works. Without RAG, your AI gives generic answers. With RAG, it answers specifically about this user's situation.
+
+<strong>PM decisions RAG creates:</strong> What data goes into the database? How often do you update it? What happens when retrieval fails? What's the data freshness guarantee?`,
+        visual:`<svg viewBox="0 0 580 130" font-family="'Plus Jakarta Sans',sans-serif" width="580" height="130">
+  <text x="290" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#9C9CB0" letter-spacing="1">RAG PIPELINE</text>
+  <rect x="10" y="30" width="88" height="40" rx="9" fill="#F0EFFE" stroke="#C8C4F8" stroke-width="1.5"/>
+  <text x="54" y="53" text-anchor="middle" font-size="12" fill="#5B4FE9" font-weight="700">User question</text>
+  <path d="M100 50 L118 50" stroke="#C8C4F8" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="120" y="30" width="100" height="40" rx="9" fill="#1C1C28"/>
+  <text x="170" y="48" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">Search your</text>
+  <text x="170" y="62" text-anchor="middle" font-size="11" fill="#9C9CB0">database</text>
+  <path d="M222 50 L240 50" stroke="#C8C4F8" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="242" y="30" width="120" height="40" rx="9" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="302" y="48" text-anchor="middle" font-size="11" fill="#16A34A" font-weight="600">Relevant context</text>
+  <text x="302" y="62" text-anchor="middle" font-size="11" fill="#16A34A">retrieved ✓</text>
+  <path d="M364 50 L382 50" stroke="#C8C4F8" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="384" y="30" width="100" height="40" rx="9" fill="#1C1C28"/>
+  <text x="434" y="48" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">LLM answers</text>
+  <text x="434" y="62" text-anchor="middle" font-size="11" fill="#9C9CB0">with context</text>
+  <path d="M486 50 L504 50" stroke="#C8C4F8" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="506" y="30" width="68" height="40" rx="9" fill="#F0EFFE" stroke="#5B4FE9" stroke-width="2"/>
+  <text x="540" y="48" text-anchor="middle" font-size="11" fill="#5B4FE9" font-weight="700">Specific</text>
+  <text x="540" y="62" text-anchor="middle" font-size="11" fill="#5B4FE9" font-weight="700">answer</text>
+  <defs><marker id="a2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#C8C4F8" stroke-width="1.5"/></marker></defs>
+  <path d="M302 72 L302 90 L434 90 L434 72" stroke="#E8E8E2" stroke-width="1" fill="none"/>
+  <text x="368" y="108" text-anchor="middle" font-size="11" fill="#9C9CB0">Your private data injected here</text>
+  <text x="368" y="122" text-anchor="middle" font-size="11" font-weight="600" fill="#B45309">PM decides: what data, how fresh, what if retrieval fails?</text>
+</svg>`,
+        example:`<strong>Groww example — with and without RAG:</strong>
+
+Without RAG: User asks "Is my portfolio too risky?" → AI says "Diversification is important for managing risk. Consider spreading investments across asset classes." (Generic. Useless.)
+
+With RAG: AI fetches user's actual holdings, risk tolerance they set, and current market data → "Your portfolio is 91% equity — that's high risk. Your stated risk tolerance is moderate. The Nifty has been volatile this quarter. You may want to consider adding 10% debt allocation." (Specific. Actionable.)
+
+The data your team decides to embed in the RAG database determines everything.`,
+        sayThis:`"Without RAG, LLMs give generic answers. With RAG, they answer specifically about this user's situation using our private data. As PM, I own the decisions about what goes in the database, how fresh it needs to be, and what the fallback is when retrieval fails."`,
+        qText:`Your AI chatbot gives outdated answers. What's the root cause and fix?`,
+        qAnswer:`Three possible causes: (1) Training data cutoff — fix with RAG, inject current data into the prompt. (2) Stale vector database — set automated re-indexing (daily for pricing, hourly for news). (3) Cache not invalidated — set TTL based on data freshness requirements. I'd add a "last updated" timestamp to the UI so users know how fresh the data is.`
+      },
+    ]
+  },
+  {
+    id:'p2', label:'PM Core Skills', color:'#DC2626',
+    lessons:[
+      {
+        id:'aivstraditional',
+        title:'How AI PM differs from regular PM',
+        subtitle:'The mental model shift that changes how you write specs, measure success, and think about testing.',
+        concept:`Traditional PM and AI PM share the same foundation. But two things are fundamentally different:
+
+<strong>1. Outcomes are probabilistic, not deterministic.</strong>
+In traditional PM, a feature either works or it doesn't. In AI PM, a feature works on average. The AI gives the right answer 88% of the time. Your job is to set what "good enough" means — and ship when you hit that bar. Not when it's perfect.
+
+<strong>2. You own quality measurement, not just the backlog.</strong>
+In traditional PM, testing is QA's job. In AI PM, you write the test cases — the "eval set" — that defines what a good AI response looks like. Engineering builds the harness that runs your test cases automatically.
+
+<strong>Everything else is the same:</strong> You still write PRDs, run sprints, talk to users, and prioritise features. The difference is what your PRD contains and how you define "done."`,
+        visual:`<svg viewBox="0 0 560 160" font-family="'Plus Jakarta Sans',sans-serif" width="560" height="160">
+  <rect x="10" y="10" width="260" height="140" rx="12" fill="#F8F8F6" stroke="#E8E8E2" stroke-width="1.5"/>
+  <text x="140" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#9C9CB0">Traditional PM</text>
+  <text x="26" y="58" font-size="11" fill="#5C5C70" font-weight="600">Success</text>
+  <text x="26" y="72" font-size="11" fill="#1C1C28">Feature works 100% of the time</text>
+  <line x1="20" y1="80" x2="255" y2="80" stroke="#E8E8E2"/>
+  <text x="26" y="98" font-size="11" fill="#5C5C70" font-weight="600">Testing</text>
+  <text x="26" y="112" font-size="11" fill="#1C1C28">QA: pass or fail</text>
+  <line x1="20" y1="120" x2="255" y2="120" stroke="#E8E8E2"/>
+  <text x="26" y="138" font-size="11" fill="#5C5C70" font-weight="600">Spec says</text>
+  <text x="26" y="152" font-size="11" fill="#1C1C28">If X happens, show Y</text>
+  <rect x="290" y="10" width="260" height="140" rx="12" fill="#F0EFFE" stroke="#C8C4F8" stroke-width="2"/>
+  <text x="420" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#5B4FE9">AI PM</text>
+  <text x="306" y="58" font-size="11" fill="#5B4FE9" font-weight="600">Success</text>
+  <text x="306" y="72" font-size="11" fill="#1C1C28">Feature meets quality bar on average</text>
+  <line x1="300" y1="80" x2="535" y2="80" stroke="#C8C4F8"/>
+  <text x="306" y="98" font-size="11" fill="#5B4FE9" font-weight="600">Testing</text>
+  <text x="306" y="112" font-size="11" fill="#1C1C28">Evals: accuracy, latency, hallucination rate</text>
+  <line x1="300" y1="120" x2="535" y2="120" stroke="#C8C4F8"/>
+  <text x="306" y="138" font-size="11" fill="#5B4FE9" font-weight="600">Spec says</text>
+  <text x="306" y="152" font-size="11" fill="#1C1C28">Output criteria + eval set + failure modes</text>
+</svg>`,
+        example:`<strong>What this looks like in practice:</strong>
+
+You're PM for NovaAI. A stakeholder watches the demo and the AI gives a mediocre answer. They say "it's broken."
+
+Traditional PM mindset: fix the bug.
+
+AI PM mindset: "That's within our expected distribution. Here's our eval score — 88% of responses meet our quality bar. Here are the 3 cases where it underperforms. Here's what we're doing about those specific cases. The question is whether 88% is acceptable for launch — that's a product decision, not a bug."
+
+Framing matters. You're managing expectations for a probabilistic system.`,
+        sayThis:`"Traditional PM ships features that either work or don't. AI PM ships features that work well enough, on average, to move the metric. My job is to set what 'well enough' means — and build the measurement system that proves it."`,
+        qText:`What makes a good AI PM different from a regular PM?`,
+        qAnswer:`Three things: (1) Technical fluency — not needing to code, but understanding tokens, RAG, evals, and model tradeoffs well enough to make smart product decisions. (2) Comfort with probabilistic outcomes — defining quality bars and shipping when those bars are met, not chasing perfection. (3) Eval ownership — writing the test cases that define what "good" looks like, not just the feature backlog.`
+      },
+      {
+        id:'spec',
+        title:'Writing an AI product spec',
+        subtitle:'5 sections a normal PRD doesn\'t have.',
+        concept:`A traditional PRD says: "When user clicks X, show Y."
+
+An AI PRD says: "Given inputs A, B, C — generate output that meets these criteria, within these constraints — and here's exactly how we'll know if it's working."
+
+The 5 extra sections you need:
+
+<strong>1. Inputs</strong> — What data does the model receive? User portfolio data? Risk tolerance? Which fields exactly?
+
+<strong>2. Output criteria</strong> — Not the output itself. What makes a response good? Under 80 words? References user's actual fund name? Doesn't recommend specific securities?
+
+<strong>3. Eval set</strong> — 20–50 example inputs with expected outputs. These become automated tests that run before every deployment.
+
+<strong>4. Failure modes</strong> — What should NEVER happen? List them. Each gets a test case.
+
+<strong>5. Quality thresholds</strong> — Set before you write code. "Hallucination rate below 0.5%. Latency under 3 seconds. Thumbs-down rate below 8%."`,
+        visual:`<svg viewBox="0 0 400 220" font-family="'Plus Jakarta Sans',sans-serif" width="400" height="220">
+  <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#9C9CB0">AI SPEC — 5 SECTIONS</text>
+  <rect x="10" y="26" width="380" height="32" rx="8" fill="#F0EFFE" stroke="#C8C4F8" stroke-width="1.5"/>
+  <text x="44" y="38" font-size="11" fill="#5B4FE9" font-weight="700">1 · Inputs</text>
+  <text x="44" y="51" font-size="11" fill="#5C5C70">What data does the model receive? Which fields?</text>
+  <rect x="10" y="64" width="380" height="32" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="44" y="76" font-size="11" fill="#16A34A" font-weight="700">2 · Output criteria</text>
+  <text x="44" y="89" font-size="11" fill="#5C5C70">What makes a response good? (not the response itself)</text>
+  <rect x="10" y="102" width="380" height="32" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="44" y="114" font-size="11" fill="#B45309" font-weight="700">3 · Eval set</text>
+  <text x="44" y="127" font-size="11" fill="#5C5C70">20–50 test cases with expected outputs — runs on every deploy</text>
+  <rect x="10" y="140" width="380" height="32" rx="8" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="44" y="152" font-size="11" fill="#DC2626" font-weight="700">4 · Failure modes</text>
+  <text x="44" y="165" font-size="11" fill="#5C5C70">What should NEVER happen — each gets a test case</text>
+  <rect x="10" y="178" width="380" height="32" rx="8" fill="#1C1C28"/>
+  <text x="44" y="190" font-size="11" fill="#9C9CB0" font-weight="700">5 · Quality thresholds</text>
+  <text x="44" y="203" font-size="11" fill="#fff">Set before writing code. Hallucination &lt;0.5%. Latency &lt;3s.</text>
+</svg>`,
+        example:`<strong>Portfolio insight feature spec (condensed):</strong>
+
+Inputs: user holdings, XIRR, benchmark comparison, risk tolerance
+Output criteria: Under 100 words. References user's actual fund name. Explains why, not just what. No specific security recommendations.
+Eval set example: User has 90% equity → response must mention equity concentration, not say "looks diversified."
+Failure mode: AI recommends a specific fund → this is a regulatory violation. Every variation of this gets a test case.
+Quality threshold: 0.5% hallucination rate, 95% accuracy on eval set, 3 second latency.`,
+        sayThis:`"My AI PRD has 5 sections beyond the normal PRD: inputs, output criteria, an eval set, failure modes, and quality thresholds — all set before we write a single line of code."`,
+        qText:`Walk me through an AI PRD for a portfolio insight feature.`,
+        qAnswer:`Problem: 68% of users don't understand why their portfolio underperforms. Inputs: holdings, XIRR, benchmark data, risk tolerance. Output criteria: under 100 words, uses user's actual fund name, explains why not just what, no stock picks. Eval set: 30 scenarios covering common portfolio problems. Failure mode: recommends specific securities (regulatory issue). Metrics: task completion rate, hallucination rate, thumbs-up percentage.`
+      },
+      {
+        id:'prioritise',
+        title:'Prioritisation with an AI feasibility check',
+        subtitle:'One extra question before any AI feature gets on the roadmap.',
+        concept:`RICE scoring (Reach × Impact × Confidence ÷ Effort) works for AI features — with one addition: an <strong>AI Feasibility gate</strong> that runs before you score anything.
+
+Before prioritising an AI feature, answer:
+
+<strong>Do we have the data?</strong> LLMs can be prompted, but ML models and RAG-based features need real data. If the data doesn't exist or isn't labelled, the feature can't ship regardless of RICE score.
+
+<strong>Is the data quality sufficient?</strong> Bad data produces a worse product than no AI at all. A credit scoring model trained on biased data is actively harmful.
+
+<strong>Can we build an eval set?</strong> If you can't define what "good" looks like for this feature, you can't measure whether it's working.
+
+A feature that scores 400 on RICE but fails the feasibility gate gets deprioritised until the data problem is solved. This is not a delay — it's the correct prioritisation.`,
+        visual:`<svg viewBox="0 0 560 140" font-family="'Plus Jakarta Sans',sans-serif" width="560" height="140">
+  <rect x="10" y="10" width="360" height="50" rx="10" fill="#F8F8F6" stroke="#E8E8E2" stroke-width="1.5"/>
+  <text x="30" y="28" font-size="12" fill="#9C9CB0" font-weight="700">Normal RICE scoring</text>
+  <text x="30" y="48" font-size="13" fill="#1C1C28" font-weight="600">Reach × Impact × Confidence ÷ Effort = Score</text>
+  <path d="M372 35 L388 35" stroke="#E8E8E2" stroke-width="2" marker-end="url(#a3)"/>
+  <rect x="390" y="10" width="160" height="50" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="470" y="30" text-anchor="middle" font-size="12" fill="#DC2626" font-weight="700">Ignore feasibility</text>
+  <text x="470" y="46" text-anchor="middle" font-size="11" fill="#DC2626">Ship something useless</text>
+  <rect x="10" y="80" width="360" height="50" rx="10" fill="#F0EFFE" stroke="#C8C4F8" stroke-width="2"/>
+  <text x="30" y="98" font-size="12" fill="#5B4FE9" font-weight="700">AI PM RICE scoring</text>
+  <text x="30" y="118" font-size="11" fill="#1C1C28">RICE × ✓ Data exists? ✓ Quality ok? ✓ Eval buildable?</text>
+  <path d="M372 105 L388 105" stroke="#C8C4F8" stroke-width="2" marker-end="url(#a3)"/>
+  <rect x="390" y="80" width="160" height="50" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="470" y="100" text-anchor="middle" font-size="12" fill="#16A34A" font-weight="700">Ship what you can</text>
+  <text x="470" y="116" text-anchor="middle" font-size="11" fill="#16A34A">actually measure</text>
+  <defs><marker id="a3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#9C9CB0" stroke-width="1.5"/></marker></defs>
+</svg>`,
+        example:`<strong>Novelty Wealth backlog example:</strong>
+
+Feature A: Portfolio health AI insight — RICE score 300, data exists (user holdings), eval is buildable. → Ship Q1.
+Feature B: AI tax advisor — RICE score 200, SEBI-labelled training data doesn't exist. → Deprioritise until data pipeline is built, then revisit Q3.
+Feature C: Fund Nova score — RICE score 180, data exists, model in prototype. → Ship Q2.
+
+The tax advisor is a better product feature — but it can't be built responsibly yet. That's the feasibility gate working correctly.`,
+        sayThis:`"Before I score anything on RICE, I ask three questions: Do we have the data? Is the quality sufficient? Can we build an eval set? A feature that can't pass those three questions gets deprioritised — not ignored, but parked until the data problem is solved."`,
+        qText:`Engineering says the AI feature takes 12 weeks. Business wants it in 4 weeks. What do you do?`,
+        qAnswer:`Scope to the constraint without compromising quality. Instead of full AI portfolio analysis, ship one specific insight in 4 weeks — like XIRR comparison to benchmark. Get real user feedback on that. Then build the full version with evidence. The 12-week version ships into the unknown. The 4-week version ships with proof. This also lets us start building the eval set with real user interactions.`
+      },
+    ]
+  },
+  {
+    id:'p3', label:'Product Design', color:'#16A34A',
+    lessons:[
+      {
+        id:'trust',
+        title:'Designing for AI trust',
+        subtitle:'Users trust what they understand. Build trust incrementally, not all at once.',
+        concept:`The biggest UX mistake in AI products: assuming users will trust the AI just because it's accurate.
+
+Trust is built through <strong>transparency</strong>, not just quality. An AI that says "Based on your 91% equity allocation and your stated moderate risk tolerance..." is more trusted than one that says "Your portfolio is risky" — even if both are equally accurate. The first shows its work.
+
+<strong>Four design principles for AI trust:</strong>
+
+<strong>1. Show the data you used</strong> — "Based on your last 3 months of transactions" tells users the AI is working from their real data, not guessing.
+
+<strong>2. Explain why, not just what</strong> — "Your portfolio is underperforming because Axis Large Cap (33% of your MF holdings) scores 43/100" is trusted. "Your portfolio is underperforming" is not.
+
+<strong>3. Acknowledge uncertainty honestly</strong> — A confident wrong answer destroys trust permanently. "I don't have enough data to give you a confident answer on this" builds long-term trust.
+
+<strong>4. Give users control</strong> — A "Looks wrong?" button signals that the AI knows it can be wrong. This counterintuitively increases trust.`,
+        visual:`<svg viewBox="0 0 400 200" font-family="'Plus Jakarta Sans',sans-serif" width="400" height="200">
+  <text x="200" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#9C9CB0">TRUST LADDER — BUILD BOTTOM UP</text>
+  <polygon points="200,30 380,190 20,190" fill="none" stroke="#E8E8E2" stroke-width="1"/>
+  <rect x="20" y="178" width="360" height="14" rx="3" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="200" y="189" text-anchor="middle" font-size="10" fill="#DC2626" font-weight="600">Step 1: Consistent — same question, similar quality answer</text>
+  <rect x="46" y="158" width="308" height="14" rx="3" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+  <text x="200" y="169" text-anchor="middle" font-size="10" fill="#B45309" font-weight="600">Step 2: Shows it's using your actual data</text>
+  <rect x="72" y="138" width="256" height="14" rx="3" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+  <text x="200" y="149" text-anchor="middle" font-size="10" fill="#16A34A" font-weight="600">Step 3: Acknowledges what it doesn't know</text>
+  <rect x="98" y="118" width="204" height="14" rx="3" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="200" y="129" text-anchor="middle" font-size="10" fill="#1D4ED8" font-weight="600">Step 4: Explains its reasoning</text>
+  <rect x="124" y="98" width="152" height="14" rx="3" fill="#F0EFFE" stroke="#C8C4F8" stroke-width="1"/>
+  <text x="200" y="109" text-anchor="middle" font-size="10" fill="#5B4FE9" font-weight="600">Step 5: User can correct it</text>
+  <rect x="150" y="78" width="100" height="14" rx="3" fill="#1C1C28"/>
+  <text x="200" y="89" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">Step 6: Autonomous action</text>
+  <text x="20" y="50" font-size="11" fill="#9C9CB0">← earn each step</text>
+  <text x="20" y="63" font-size="11" fill="#9C9CB0">← before adding the next</text>
+</svg>`,
+        example:`<strong>What trust looks like in copy:</strong>
+
+❌ "Your portfolio is underperforming the market."
+✅ "Your portfolio returned 5.1% vs Nifty 500's 13.2% over the same period — an 8.1% gap. The biggest drag is Axis Large Cap (33% of your MF money, scored 43/100 on fund quality)."
+
+The second version shows the data, names the specific holding, and explains the mechanism. Users trust specificity from their own data far more than confident-sounding conclusions.`,
+        sayThis:`"Trust in AI is built through transparency, not accuracy alone. Show the data you used. Explain why, not just what. Acknowledge uncertainty honestly. Give users a way to push back. Earn each level of trust before asking users to accept autonomous AI action."`,
+        qText:`How do you design an AI feature so users actually trust it?`,
+        qAnswer:`Four principles: Transparency — show what data the AI used ("based on your 91% equity allocation"). Explainability — show the reasoning, use "because" in the response by design. Calibrated confidence — the AI says "I'm not sure" when it isn't. User control — give a "Looks wrong?" button and make sure that feedback actually improves the model. Build trust from the bottom of the ladder before adding autonomy at the top.`
+      },
+      {
+        id:'copilot',
+        title:'Copilot vs Autopilot — when to let AI act',
+        subtitle:'The higher the consequence of being wrong, the more human must stay in the loop.',
+        concept:`Every AI product sits somewhere on a spectrum from "AI suggests, human decides" to "AI acts, human monitors."
+
+<strong>Copilot model</strong> — AI drafts, recommends, or surfaces. Human makes the final call. Lower risk, lower stakes, higher user trust. Best for: portfolio insights, content suggestions, expense categorisation.
+
+<strong>Autopilot model</strong> — AI takes action, human can override or monitor. Higher risk, higher value when it works, requires more trust infrastructure. Best for: fraud detection (block first, review after), SIP reminders, rebalancing alerts.
+
+<strong>The PM decision:</strong> Where on this spectrum does your feature belong? This determines your entire UX, notification design, and error handling strategy.
+
+<strong>Key rule for fintech:</strong> Never execute a financial transaction without explicit user confirmation — regardless of how confident the model is. The consequence of a wrong autonomous action (₹50,000 moved to wrong fund) is too high.`,
+        visual:`<svg viewBox="0 0 560 100" font-family="'Plus Jakarta Sans',sans-serif" width="560" height="100">
+  <text x="280" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#9C9CB0" letter-spacing="1">HUMAN-IN-THE-LOOP SPECTRUM</text>
+  <defs><linearGradient id="specG2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#16A34A" stop-opacity=".3"/><stop offset="50%" stop-color="#B45309" stop-opacity=".3"/><stop offset="100%" stop-color="#5B4FE9" stop-opacity=".3"/></linearGradient></defs>
+  <rect x="10" y="26" width="540" height="12" rx="6" fill="url(#specG2)" stroke="#E8E8E2" stroke-width="1"/>
+  <text x="10" y="56" font-size="11" fill="#16A34A" font-weight="700">Human decides</text>
+  <text x="10" y="69" font-size="11" fill="#9C9CB0">AI suggests</text>
+  <text x="226" y="56" text-anchor="middle" font-size="11" fill="#B45309" font-weight="700">Human reviews</text>
+  <text x="226" y="69" text-anchor="middle" font-size="11" fill="#9C9CB0">AI drafts</text>
+  <text x="550" y="56" text-anchor="end" font-size="11" fill="#5B4FE9" font-weight="700">AI executes</text>
+  <text x="550" y="69" text-anchor="end" font-size="11" fill="#9C9CB0">Human monitors</text>
+  <text x="10" y="90" font-size="11" fill="#16A34A">Portfolio insights</text>
+  <text x="200" y="90" text-anchor="middle" font-size="11" fill="#B45309">Auto-rebalance alerts</text>
+  <text x="550" y="90" text-anchor="end" font-size="11" fill="#5B4FE9">Fraud block</text>
+</svg>`,
+        example:`<strong>Designing auto-rebalance (the right way):</strong>
+
+1. User sets the rule upfront: "Rebalance if equity drifts more than 5% from my target"
+2. AI detects drift → sends notification: "Your equity is at 78% — 8% above target. I'll rebalance tomorrow unless you say otherwise." (24-hour opt-out window)
+3. AI executes the rebalance
+4. Confirmation message: "Done. I moved ₹8,400 from HDFC Midcap to UTI Nifty. Here's why."
+5. One-tap undo available for 48 hours
+
+The AI is autonomous — but the user defined the rules, got advance notice, and has full control throughout.`,
+        sayThis:`"The copilot vs autopilot decision is a PM call, not an engineering call. I ask: what's the consequence of the AI being wrong? The higher the consequence, the more human must stay in the loop. For financial transactions, I always design for explicit user confirmation — regardless of model confidence."`,
+        qText:`Design an AI feature where the AI acts automatically on the user's behalf.`,
+        qAnswer:`I'd design auto-rebalancing: (1) User sets limits upfront — trigger condition is user-defined, not AI-decided. (2) Notification 24 hours before — opt-out window, not opt-in. (3) Explanation after action — exact amounts, exact reasoning. (4) One-tap undo for 48 hours. (5) Full audit trail: action, reason, model version, timestamp. The user controls the rules. The AI executes within them. The audit trail is the trust infrastructure.`
+      }
+    ]
+  },
+  {
+    id:'p4', label:'Metrics & Data', color:'#B45309',
+    lessons:[
+      {
+        id:'metrics',
+        title:'The metrics stack for AI products',
+        subtitle:'Four layers. You own all of them.',
+        concept:`AI products have a unique metrics layer that traditional PM doesn't. You need to track four levels:
+
+<strong>Layer 1 — Business metrics</strong> (what leadership sees): Conversion to Pro, D7/D30 retention, revenue per user, NPS. These are lag indicators — they move slowly and reflect decisions you made weeks ago.
+
+<strong>Layer 2 — Product metrics</strong> (what you own): AI feature DAU, task completion rate, insight click-through, Pro upgrade rate from AI touchpoints. These are lead indicators — they predict business outcomes.
+
+<strong>Layer 3 — AI quality metrics</strong> (you review, engineering tracks): Hallucination rate, eval score (automated), latency p50/p99, thumbs-down percentage, refusal rate. These are health indicators.
+
+<strong>Layer 4 — Data metrics</strong> (foundation): Data freshness, coverage (% users with enough data for AI to work), label quality, embedding drift. If layer 4 degrades, layers 3, 2, and 1 all follow.
+
+Set alert thresholds for each layer. When layer 3 breaches a threshold, feature work pauses until quality is restored.`,
+        visual:`<svg viewBox="0 0 560 140" font-family="'Plus Jakarta Sans',sans-serif" width="560" height="140">
+  <rect x="10" y="10" width="540" height="24" rx="6" fill="#F0EFFE" stroke="#C8C4F8" stroke-width="1.5"/>
+  <text x="20" y="26" font-size="11" font-weight="700" fill="#5B4FE9">BUSINESS</text>
+  <text x="100" y="26" font-size="11" fill="#5C5C70">Pro conversion · D7/D30 retention · Revenue per user · NPS</text>
+  <text x="510" y="26" text-anchor="end" font-size="10" fill="#9C9CB0">lag</text>
+  <rect x="10" y="40" width="540" height="24" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="20" y="56" font-size="11" font-weight="700" fill="#16A34A">PRODUCT</text>
+  <text x="100" y="56" font-size="11" fill="#5C5C70">AI feature DAU · Task completion · Insight click-through · Pro upgrade from AI</text>
+  <text x="510" y="56" text-anchor="end" font-size="10" fill="#9C9CB0">lead</text>
+  <rect x="10" y="70" width="540" height="24" rx="6" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="20" y="86" font-size="11" font-weight="700" fill="#B45309">AI QUALITY</text>
+  <text x="115" y="86" font-size="11" fill="#5C5C70">Hallucination rate · Eval score · Latency p50/p99 · Thumbs-down %</text>
+  <text x="510" y="86" text-anchor="end" font-size="10" fill="#9C9CB0">health</text>
+  <rect x="10" y="100" width="540" height="24" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="20" y="116" font-size="11" font-weight="700" fill="#DC2626">DATA</text>
+  <text x="75" y="116" font-size="11" fill="#5C5C70">Freshness · Coverage (% users with enough data) · Label quality · Embedding drift</text>
+  <text x="510" y="116" text-anchor="end" font-size="10" fill="#9C9CB0">foundation</text>
+  <text x="280" y="136" text-anchor="middle" font-size="11" font-weight="600" fill="#9C9CB0">If layer 4 fails, everything above it follows. Monitor all four.</text>
+</svg>`,
+        example:`<strong>North Star Metric for Novelty Wealth AI:</strong>
+
+"% of monthly active users who completed at least one AI-recommended action in the past 30 days."
+
+Why this, not DAU or session time: it measures a behaviour (action taken), not just engagement. It correlates with retention — users who act on AI advice come back to see the result. It directly predicts Pro conversion — a user who acts on a free insight is primed to want the Pro version. It's moveable by the product team.`,
+        sayThis:`"AI products have 4 metric layers: business (lag), product (lead), AI quality (health), and data (foundation). I set alert thresholds for each layer. When AI quality breaches its threshold, feature work pauses until we fix it."`,
+        qText:`How do you measure if an AI feature is performing well after launch?`,
+        qAnswer:`Three levels: (1) Quality — automated eval score + thumbs-down rate + latency p99. Review daily at launch. (2) Engagement — AI session frequency, follow-through rate (did user act on the recommendation?), return visits. (3) Business — Pro conversion from AI touch, retention of AI users vs non-users, support ticket volume reduction. Build a live dashboard with all three and set alert thresholds before you launch.`
+      }
+    ]
+  },
+  {
+    id:'p5', label:'Strategy', color:'#DC2626',
+    lessons:[
+      {
+        id:'buildvsbuy',
+        title:'Build vs Buy vs Fine-tune',
+        subtitle:'The most important strategic decision in AI products — and the answer is almost always the same.',
+        concept:`For 95% of product teams, the answer is: <strong>use the API</strong>. Here's the full decision framework.
+
+<strong>Use an API (GPT-4, Claude)</strong> — Default choice. Fast to ship, maintained by the provider, no ML team required. Your value is the product wrapper, not the model.
+
+<strong>Fine-tune an existing model</strong> — When you have a specific domain where the base model consistently underperforms AND you have enough labelled data (100K+ examples) AND the volume justifies the infrastructure cost. Usually 18–24 months in.
+
+<strong>Build from scratch</strong> — Almost never. Only if you have a multi-billion dollar ML team and a completely novel problem. Google, Meta, OpenAI. Not a startup.
+
+<strong>Use open source (Llama, Mistral)</strong> — When data privacy prevents sending data to external APIs, or when you need cost efficiency at very high volume and have the engineering capacity to run the infrastructure.
+
+<strong>The trap:</strong> Choosing fine-tuning or open source to feel more "technical" or to own the moat. Your moat is data and product, not the model weights.`,
+        visual:`<svg viewBox="0 0 560 110" font-family="'Plus Jakarta Sans',sans-serif" width="560" height="110">
+  <rect x="10" y="10" width="126" height="88" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="73" y="32" text-anchor="middle" font-size="12" fill="#16A34A" font-weight="800">USE API</text>
+  <text x="73" y="48" text-anchor="middle" font-size="11" fill="#16A34A">GPT-4, Claude</text>
+  <text x="73" y="63" text-anchor="middle" font-size="10" fill="#5C5C70">Fast. Maintained.</text>
+  <text x="73" y="76" text-anchor="middle" font-size="10" fill="#5C5C70">No ML team needed.</text>
+  <text x="73" y="90" text-anchor="middle" font-size="10" fill="#16A34A" font-weight="600">95% of teams</text>
+  <rect x="148" y="10" width="126" height="88" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="211" y="32" text-anchor="middle" font-size="12" fill="#B45309" font-weight="700">FINE-TUNE</text>
+  <text x="211" y="48" text-anchor="middle" font-size="11" fill="#B45309">Llama, Mistral</text>
+  <text x="211" y="63" text-anchor="middle" font-size="10" fill="#5C5C70">Need 100K+ examples.</text>
+  <text x="211" y="76" text-anchor="middle" font-size="10" fill="#5C5C70">18–24 months in.</text>
+  <text x="211" y="90" text-anchor="middle" font-size="10" fill="#B45309" font-weight="600">When base model fails</text>
+  <rect x="286" y="10" width="126" height="88" rx="10" fill="#F0EFFE" stroke="#C8C4F8" stroke-width="1.5"/>
+  <text x="349" y="32" text-anchor="middle" font-size="12" fill="#5B4FE9" font-weight="700">OPEN SOURCE</text>
+  <text x="349" y="48" text-anchor="middle" font-size="11" fill="#5B4FE9">Llama 3, Mistral</text>
+  <text x="349" y="63" text-anchor="middle" font-size="10" fill="#5C5C70">Data privacy req.</text>
+  <text x="349" y="76" text-anchor="middle" font-size="10" fill="#5C5C70">You run the infra.</text>
+  <text x="349" y="90" text-anchor="middle" font-size="10" fill="#5B4FE9" font-weight="600">Privacy-first or high vol</text>
+  <rect x="424" y="10" width="126" height="88" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="487" y="32" text-anchor="middle" font-size="12" fill="#DC2626" font-weight="700">BUILD OWN</text>
+  <text x="487" y="48" text-anchor="middle" font-size="11" fill="#DC2626">From scratch</text>
+  <text x="487" y="63" text-anchor="middle" font-size="10" fill="#5C5C70">Billions + years.</text>
+  <text x="487" y="76" text-anchor="middle" font-size="10" fill="#5C5C70">OpenAI, Google.</text>
+  <text x="487" y="90" text-anchor="middle" font-size="10" fill="#DC2626" font-weight="600">Almost never</text>
+</svg>`,
+        example:`<strong>Novelty Wealth decision:</strong> Use Claude or GPT-4 API for the first 12 months. Reasons: ship in 4 weeks vs 12 months for fine-tuning. Frontier models already understand finance deeply — the value-add is the context (user's portfolio data), not a better base model. At current scale, the API is cheaper than self-hosting. Fine-tuning conversation becomes relevant at 500K+ users with 1M+ labelled interactions and a demonstrated quality gap we can't solve with better prompting.`,
+        sayThis:`"For most teams in the first 18 months, the right answer is API. Fine-tuning makes sense when: you have enough labelled data, the base model demonstrably fails at your task, and the volume justifies the infrastructure cost. The model is not your moat — your data and product are."`,
+        qText:`Should a fintech app fine-tune their own model or use an API?`,
+        qAnswer:`API for at least 12 months: ships in 4 weeks vs 12 months for fine-tuning, frontier models already understand finance, our value is the context not the model, API is cheaper at early scale. Fine-tuning conversation starts when: 500K+ users, 1M+ labelled interactions, and we can demonstrate a clear quality gap that better prompting can't fix.`
+      }
+    ]
+  },
+  {
+    id:'p6', label:'Interview Prep', color:'#5B4FE9',
+    lessons:[
+      {
+        id:'circles',
+        title:'The CIRCLES method for AI design questions',
+        subtitle:'A structured 7-step answer for "Design an AI feature for X" — the most common interview question.',
+        concept:`Every AI PM design question follows the same structure. CIRCLES gives you a framework that feels natural rather than scripted.
+
+<strong>C — Clarify</strong>: Ask 1–2 clarifying questions. What type of AI feature? For which user segment? What platform? Don't answer a question you haven't fully understood.
+
+<strong>I — Identify</strong>: Pick one user segment and state their core pain. Go narrow and deep, not broad and shallow.
+
+<strong>R — Report the journey</strong>: Walk through the current user experience step by step. Identify where AI creates the most leverage.
+
+<strong>C — Cut to solutions</strong>: Generate 3 options. For AI: (1) Reactive — answers user questions, (2) Proactive — surfaces insights, (3) Agentic — acts on behalf of user. Choose one and defend it.
+
+<strong>L — List success metrics</strong>: Always three levels — AI quality metrics, product metrics, business metrics.
+
+<strong>E — Evaluate tradeoffs</strong>: What are you not building? What are the safety risks, latency costs, failure modes?
+
+<strong>S — Summarise</strong>: One sentence. "I'd build X for Y because it moves Z metric and is feasible in N weeks."`,
+        visual:`<svg viewBox="0 0 560 80" font-family="'Plus Jakarta Sans',sans-serif" width="560" height="80">
+  <rect x="10" y="10" width="64" height="58" rx="8" fill="#F0EFFE" stroke="#5B4FE9" stroke-width="2"/>
+  <text x="42" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#5B4FE9">C</text>
+  <text x="42" y="56" text-anchor="middle" font-size="9" fill="#9C9CB0">Clarify</text>
+  <rect x="82" y="10" width="64" height="58" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="114" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#16A34A">I</text>
+  <text x="114" y="56" text-anchor="middle" font-size="9" fill="#9C9CB0">Identify</text>
+  <rect x="154" y="10" width="64" height="58" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <text x="186" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#1D4ED8">R</text>
+  <text x="186" y="56" text-anchor="middle" font-size="9" fill="#9C9CB0">Report</text>
+  <rect x="226" y="10" width="64" height="58" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="258" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#B45309">C</text>
+  <text x="258" y="56" text-anchor="middle" font-size="9" fill="#9C9CB0">Cut</text>
+  <rect x="298" y="10" width="64" height="58" rx="8" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="330" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#DC2626">L</text>
+  <text x="330" y="56" text-anchor="middle" font-size="9" fill="#9C9CB0">List metrics</text>
+  <rect x="370" y="10" width="64" height="58" rx="8" fill="#F8F8F6" stroke="#E8E8E2" stroke-width="1.5"/>
+  <text x="402" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#5C5C70">E</text>
+  <text x="402" y="56" text-anchor="middle" font-size="9" fill="#9C9CB0">Evaluate</text>
+  <rect x="442" y="10" width="108" height="58" rx="8" fill="#1C1C28"/>
+  <text x="496" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">S</text>
+  <text x="496" y="56" text-anchor="middle" font-size="9" fill="#9C9CB0">Summarise</text>
+</svg>`,
+        example:`<strong>"Design an AI advisor for a wealth management app."</strong>
+
+C: "Is this for first-time investors or experienced ones? Mobile or web?"
+I: "First-time investors. Pain: they see portfolio numbers but don't understand what to do."
+R: "Current journey: connect accounts → see numbers → feel confused → leave app. AI adds most value at the 'explain what these numbers mean' step."
+C: "3 options: reactive chat, proactive insight feed, agentic rebalancer. I'd build the proactive insight feed — highest reach, no user needs to know what question to ask."
+L: "Eval score, task completion rate (did user take the recommended action?), Pro conversion from AI touch."
+E: "Hallucination risk in financial context. Latency. Data freshness. Not building the agentic version first."
+S: "I'd build a proactive insight feed for new investors because it moves them from confusion to action without requiring them to ask the right question — and it's achievable in 6 weeks."`,
+        sayThis:`"For AI design questions I use CIRCLES: Clarify, Identify the user and pain, Report the journey, Cut to prioritised solutions (always three AI options: reactive/proactive/agentic), List three-level metrics, Evaluate tradeoffs, Summarise in one sentence."`,
+        qText:`What's the one thing interviewers remember about the best AI PM candidates?`,
+        qAnswer:`Specificity. Not "I'd measure task completion rate" but "for the NovaAI feature I worked on, task completion rate was X% and the insight that moved it was discovering that users who saw their actual fund name in the response had 2× the follow-through rate." That level of detail only comes from having done it — and from anchoring every framework to a real product you've lived. Tradelab, Novelty Wealth, Swym — those are your examples. Use them.`
+      }
+    ]
+  }
+];
+
+// ── STATE ───────────────────────────────────────────────────
+let currentPhaseIdx = 0;
+let currentLessonIdx = 0;
+let done = new Set();
+let currentView = 'welcome';
+
+// ── FLATTEN LESSONS ─────────────────────────────────────────
+function allLessons(){
+  const arr=[];
+  PHASES.forEach((p,pi)=>p.lessons.forEach((l,li)=>arr.push({pi,li,phase:p,lesson:l})));
+  return arr;
+}
+
+// ── RENDER SIDEBAR ───────────────────────────────────────────
+function renderSidebar(){
+  const all=allLessons();
+  const total=all.length;
+  const doneCount=done.size;
+  const pct=Math.round(doneCount/total*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=`${doneCount} of ${total} lessons done`;
+
+  const nav=document.getElementById('sidebar-nav');
+  nav.innerHTML='';
+  PHASES.forEach((phase,pi)=>{
+    const phaseDone=phase.lessons.every(l=>done.has(l.id));
+    const phaseActive=pi===currentPhaseIdx&&currentView==='lesson';
+    const grp=document.createElement('div');
+    grp.className='phase-group';
+
+    const lbl=document.createElement('div');
+    lbl.className=`phase-label${phaseDone?' phase-done':phaseActive?' phase-active':''}`;
+    lbl.innerHTML=`<div class="phase-num">${pi+1}</div>${phase.label}`;
+    lbl.onclick=()=>{gotoLesson(pi,0);};
+    grp.appendChild(lbl);
+
+    const lessDiv=document.createElement('div');
+    lessDiv.className='phase-lessons';
+    phase.lessons.forEach((lesson,li)=>{
+      const isDone=done.has(lesson.id);
+      const isActive=pi===currentPhaseIdx&&li===currentLessonIdx&&currentView==='lesson';
+      const btn=document.createElement('button');
+      btn.className=`lesson-btn${isDone?' done':''}${isActive?' active':''}`;
+      btn.innerHTML=`<div class="done-dot"></div>${lesson.title}`;
+      btn.onclick=(e)=>{e.stopPropagation();gotoLesson(pi,li);};
+      lessDiv.appendChild(btn);
+    });
+    grp.appendChild(lessDiv);
+    nav.appendChild(grp);
+  });
+}
+
+// ── RENDER WELCOME ───────────────────────────────────────────
+function renderWelcome(){
+  currentView='welcome';
+  const main=document.getElementById('main-panel');
+  main.innerHTML=`<div class="welcome">
+    <div class="welcome-icon">👋</div>
+    <h1>Start here, not everywhere.</h1>
+    <p class="welcome-sub">This guide covers everything you need to become an AI PM in 6 phases. Pick any phase to start — or start from the beginning if you want the full path.</p>
+    <div class="phase-cards">
+      ${PHASES.map((p,pi)=>`<div class="phase-card" onclick="gotoLesson(${pi},0)">
+        <div class="phase-card-num">Phase ${pi+1}</div>
+        <div class="phase-card-title">${p.label}</div>
+        <div class="phase-card-lessons">${p.lessons.length} lesson${p.lessons.length>1?'s':''}</div>
+      </div>`).join('')}
+    </div>
+    <button class="start-btn" onclick="gotoLesson(0,0)">Start from the beginning →</button>
+  </div>`;
+  renderSidebar();
+}
+
+// ── RENDER LESSON ────────────────────────────────────────────
+function renderLesson(pi,li){
+  currentPhaseIdx=pi; currentLessonIdx=li; currentView='lesson';
+  const phase=PHASES[pi]; const lesson=phase.lessons[li];
+  const all=allLessons();
+  const flatIdx=all.findIndex(x=>x.pi===pi&&x.li===li);
+  const prev=flatIdx>0?all[flatIdx-1]:null;
+  const next=flatIdx<all.length-1?all[flatIdx+1]:null;
+
+  const main=document.getElementById('main-panel');
+  main.innerHTML=`
+  <div class="lesson-panel">
+    <div class="lesson-phase-tag">Phase ${pi+1} · ${phase.label}</div>
+    <h1 class="lesson-title">${lesson.title}</h1>
+    <p class="lesson-subtitle">${lesson.subtitle}</p>
+    <div class="lesson-divider"></div>
+
+    <div class="block">
+      <div class="block-label">The concept</div>
+      <div class="concept-text">${lesson.concept.replace(/\n\n/g,'</p><p>').replace(/^/,'<p>').replace(/$/,'</p>')}</div>
+    </div>
+
+    <div class="visual-box">${lesson.visual}</div>
+
+    <div class="example-box">
+      <div class="ex-label">→ Real example</div>
+      <div class="ex-text">${lesson.example}</div>
+    </div>
+
+    <div class="say-this">
+      <div class="say-label">💬 Say this in an interview</div>
+      <div class="say-text">${lesson.sayThis}</div>
+    </div>
+
+    <div class="block-label">🎤 Practice question</div>
+    <div class="qa-box">
+      <div class="qa-q" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.qa-icon').style.transform=this.nextElementSibling.classList.contains('open')?'rotate(45deg)':''">
+        <span>${lesson.qText}</span>
+        <span class="qa-icon">+</span>
+      </div>
+      <div class="qa-a">
+        <strong>Strong answer:</strong> ${lesson.qAnswer}
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="${prev?`gotoLesson(${prev.pi},${prev.li})`:'renderWelcome()'}" ${!prev?'disabled':''}>← ${prev?'Previous':'Back'}</button>
+    <div class="nav-lesson-info">
+      <strong>${lesson.title}</strong>
+      Lesson ${flatIdx+1} of ${all.length}
+    </div>
+    <button class="nav-btn primary" onclick="markDoneAndNext(${pi},${li},${next?next.pi:'null'},${next?next.li:'null'})">
+      ${next?'Mark done & continue →':'Mark done ✓'}
+    </button>
+  </div>`;
+
+  main.scrollTop=0;
+  renderSidebar();
+}
+
+function markDoneAndNext(pi,li,npi,nli){
+  done.add(PHASES[pi].lessons[li].id);
+  if(npi!==null) gotoLesson(npi,nli);
+  else renderSidebar();
+}
+
+function gotoLesson(pi,li){renderLesson(pi,li);}
+
+// ── DARK MODE ────────────────────────────────────────────────
+function applyTheme(dark){
+  document.body.classList.toggle('dark', dark);
+  const icon = document.getElementById('theme-icon');
+  const label = document.getElementById('theme-label');
+  if(icon) icon.textContent = dark ? '☀️' : '🌙';
+  if(label) label.textContent = dark ? 'Light' : 'Dark';
+}
+function toggleTheme(){
+  const isDark = document.body.classList.contains('dark');
+  localStorage.setItem('aipm-theme', isDark ? 'light' : 'dark');
+  applyTheme(!isDark);
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+const savedTheme = localStorage.getItem('aipm-theme');
+applyTheme(savedTheme === 'dark');
+renderWelcome();
+</script>
+</body>
+</html>
